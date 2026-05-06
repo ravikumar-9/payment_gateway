@@ -23,4 +23,5 @@ export interface Transaction {
   status: PaymentStatus;
   attempts: number;
   timestamp: number;
+  currency: "INR" | "USD";
 }
