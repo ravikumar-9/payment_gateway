@@ -1,5 +1,7 @@
 "use client";
 
+import { detectCardType } from "@/lib/cardUtils";
+
 type Props = {
   watch: (field: string) => string;
 };
@@ -26,13 +28,7 @@ export const CardPreview = ({ watch }: Props) => {
           CARD
         </span>
         <span className="text-xs uppercase opacity-70">
-          {number.startsWith("4")
-            ? "VISA"
-            : number.startsWith("5")
-            ? "MASTERCARD"
-            : number.startsWith("3")
-            ? "AMEX"
-            : ""}
+          {detectCardType(number)}
         </span>
       </div>
 

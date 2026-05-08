@@ -50,6 +50,7 @@ export const usePayment = () => {
         status: data.status,
         attempts: currentAttempts,
         timestamp: Date.now(),
+        currency:payload?.currency
       });
 
     } catch (e) {
@@ -60,6 +61,7 @@ export const usePayment = () => {
         status: "timeout",
         attempts: currentAttempts,
         timestamp: Date.now(),
+        currency:payload?.currency
       });
     }
   };

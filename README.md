@@ -1,36 +1,216 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 💳 Payment Gateway UI (Frontend Assignment)
 
-## Getting Started
+A production-grade **Payment Gateway UI simulation** built with **Next.js (App Router), TypeScript, Zustand, React Hook Form, and Zod**.
 
-First, run the development server:
+This project demonstrates real-world payment flow handling including **validation, retries, timeouts, idempotency, and transaction history persistence** — without using any third-party payment SDKs.
+
+## Key Features
+
+###Payment Form
+
+* Real-time validation using **React Hook Form + Zod**
+* Field-level error handling (onChange / onBlur)
+* Submit button disabled until form is valid
+* Currency support: **INR / USD**
+
+###  Card Handling
+
+* Auto-format card number (`XXXX XXXX XXXX XXXX`)
+* Card type detection (Visa / Mastercard / Amex)
+* Dynamic CVV validation (3 or 4 digits based on card type)
+* Expiry validation (rejects past dates)
+
+### 🪪 Card Preview
+
+* Live updating card UI
+* Displays card number, name, expiry, and card type
+
+### Payment Lifecycle
+
+Supports full lifecycle:
+
+* `idle`
+* `processing`
+* `success`
+* `failed`
+* `timeout`
+
+### Gateway Simulation
+
+* Implemented via **Next.js API Route (`/api/pay`)**
+* Randomized responses:
+
+  * Success (~60%)
+  * Failure (~25%)
+  * Timeout (~15%, delayed response)
+
+### Timeout Handling
+
+* Uses **AbortController**
+* Cancels request after **6 seconds**
+* Handles delayed server response gracefully
+
+### Retry Logic
+
+* Max **3 retry attempts**
+* Displays attempt count (e.g., `Attempt 2 of 3`)
+* Retry uses the **same transaction ID + payload** (idempotency)
+* Retry disabled after 3 failures
+
+### Transaction History
+
+* Stores all transactions with:
+
+  * ID
+  * Amount
+  * Status
+  * Attempts
+  * Timestamp
+* Persisted via **localStorage (Zustand persist)**
+* Updates existing transaction instead of duplicating
+
+### ♻️ Idempotency
+
+* Each payment uses a unique `transactionId`
+* Retries reuse the same ID
+* Prevents duplicate transactions
+
+---
+
+## Tech Stack
+
+* **Framework:** Next.js (App Router)
+* **Language:** TypeScript
+* **State Management:** Zustand + Persist Middleware
+* **Form Handling:** React Hook Form
+* **Validation:** Zod
+* **UI:** ShadCN + Tailwind CSS
+* **Icons:** Lucide React
+
+---
+
+## Project Structure
+
+```
+app/
+  api/pay/route.ts
+
+components/
+  PaymentForm.tsx
+  CardPreview.tsx
+  StatusScreen.tsx
+  TransactionHistory.tsx
+
+hooks/
+  usePayment.ts
+
+store/
+  paymentStore.ts
+
+utils/
+  cardUtils.ts
+
+lib/
+  schema.ts
+
+types/
+  payment.ts
+```
+
+---
+
+## ⚙️ Setup Instructions
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/ravikumar-9/payment_gateway.git
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 4. Open in browser
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Important Implementation Details
 
-To learn more about Next.js, take a look at the following resources:
+### State Management
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Zustand is used to manage:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+* Payment lifecycle state
+* Retry attempts
+* Transaction history
+* Stored payload for retries
 
-## Deploy on Vercel
+### Retry + Idempotency
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+* Payload is stored in global state
+* Retry reuses the same payload + transactionId
+* Ensures consistency and avoids duplication
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Timeout Handling
+
+```ts
+const controller = new AbortController();
+setTimeout(() => controller.abort(), 6000);
+```
+
+###  Validation Strategy
+
+* Zod handles schema validation
+* React Hook Form manages form state
+* CVV validation is dynamic based on card type
+
+---
+
+## ⚠️ Assumptions
+
+* Only basic card formats are supported (no Luhn check)
+* Mock gateway simulates real-world latency and failures
+* No backend persistence (frontend-only simulation)
+* Currency conversion is not implemented
+
+
+---
+
+##  Edge Cases Handled
+
+* Prevent double submission
+* Handle slow network / timeout
+* Limit retries to 3
+* Maintain consistent transaction history
+* Handle partial failures gracefully
+
+---
+
+## Author
+
+**Ravi Kumar Devasani**
+
+---
+
+## 📌 Final Notes
+
+This project focuses on **real-world payment UX and frontend architecture**, emphasizing:
+
+* State management design
+* Failure handling
+* User experience during async operations
+* Clean and maintainable code structure
+
